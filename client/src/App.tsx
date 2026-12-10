@@ -11,6 +11,9 @@ import { WishlistPage } from './pages/WishlistPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { UnplayedPage } from './pages/UnplayedPage';
+import { SetsPage } from './pages/SetsPage';
+import { GoalsPage } from './pages/GoalsPage';
+import { TrophiesPage } from './pages/TrophiesPage';
 
 type Account = AccountDTO & { opggUrl: string };
 
@@ -27,9 +30,12 @@ const PENDING: PendingImport | null = (() => {
     return null;
   }
 })();
-type Tab = 'collection' | 'value' | 'history' | 'unplayed' | 'wishlist' | 'settings';
+type Tab = 'collection' | 'sets' | 'goals' | 'trophies' | 'value' | 'history' | 'unplayed' | 'wishlist' | 'settings';
 const TABS: { id: Tab; label: string; icon: IconName; needsAccount: boolean }[] = [
   { id: 'collection', label: 'Collection', icon: 'collection', needsAccount: false },
+  { id: 'sets', label: 'Lignes', icon: 'sparkle', needsAccount: true },
+  { id: 'goals', label: 'Budget', icon: 'value', needsAccount: true },
+  { id: 'trophies', label: 'Succès', icon: 'trophy', needsAccount: true },
   { id: 'value', label: 'Valeur', icon: 'value', needsAccount: true },
   { id: 'history', label: 'Historique', icon: 'sword', needsAccount: true },
   { id: 'unplayed', label: 'Jamais joués', icon: 'moon', needsAccount: true },
@@ -169,6 +175,12 @@ export default function App() {
               </div>
             ) : tab === 'collection' ? (
               <CollectionPage accountId={active?.id ?? null} eurPerRp={settings.eurPerRp} onChanged={changed} />
+            ) : tab === 'sets' ? (
+              <SetsPage accountId={active!.id} eurPerRp={settings.eurPerRp} version={version} />
+            ) : tab === 'goals' ? (
+              <GoalsPage accountId={active!.id} eurPerRp={settings.eurPerRp} version={version} />
+            ) : tab === 'trophies' ? (
+              <TrophiesPage accountId={active!.id} eurPerRp={settings.eurPerRp} version={version} accountLabel={active!.label || active!.gameName} />
             ) : tab === 'value' ? (
               <ValuePage accountId={active!.id} settings={settings} version={version} />
             ) : tab === 'history' ? (

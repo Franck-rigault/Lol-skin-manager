@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { STATIC, staticApi } from './static/staticApi';
+import type { SkinDTO, SkinPage } from '../../shared/types';
 
 export { STATIC };
 
@@ -107,3 +108,14 @@ export const RARITY_HEX: Record<string, string> = {
 };
 /** Raretés qui méritent la bordure holographique animée. */
 export const HOLO_RARITIES = new Set(['Mythic', 'Ultimate', 'Transcendent', 'Exalted']);
+
+/** Tout le catalogue (avec l'état possédé / souhaité du compte), en pages de 200. */
+export async function fetchAllSkins(accountId: number): Promise<SkinDTO[]> {
+  const out: SkinDTO[] = [];
+  for (let offset = 0; ; offset += 200) {
+    const p = await api<SkinPage>(`/skins?accountId=${accountId}&limit=200&offset=${offset}&sort=release`);
+    out.push(...p.items);
+    if (p.items.length < 200 || out.length >= p.total) break;
+  }
+  return out;
+}

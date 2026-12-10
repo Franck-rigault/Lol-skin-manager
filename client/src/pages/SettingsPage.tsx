@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { SettingsDTO } from '../../../shared/types';
-import { api } from '../lib';
+import { STATIC, api } from '../lib';
+import { Transfer } from '../components/Transfer';
 import { Btn, Card } from '../components/Ui';
 
 export function SettingsPage({ settings, onSaved }: { settings: SettingsDTO; onSaved: (s: SettingsDTO) => void }) {
@@ -61,6 +62,7 @@ export function SettingsPage({ settings, onSaved }: { settings: SettingsDTO; onS
         <Btn onClick={sync} disabled={syncing}>{syncing ? 'Mise à jour…' : 'Rafraîchir le catalogue'}</Btn>
       </Card>
       {msg && <p className="text-sm text-hex-500" role="status">{msg}</p>}
+      {STATIC && <Transfer />}
     </div>
   );
 }
