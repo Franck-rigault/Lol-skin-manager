@@ -1,3 +1,4 @@
+import { ChampionFx, fxFor } from '../components/ChampionFx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ChampionDTO, SkinDTO } from '../../../shared/types';
 import { api, availabilityLabel, fmtEur, fmtRp, rarityLabel, useAsync } from '../lib';
@@ -276,14 +277,15 @@ function ChampionDetail({
 
   return (
     <div className="space-y-4">
-      <div className="glass relative overflow-hidden rounded-2xl !border-gold-500/40">
-        {champ?.tileUrl && <img src={champ.tileUrl} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-[2px]" aria-hidden />}
+      <div className="glass relative overflow-hidden rounded-2xl !border-gold-500/40" style={{ '--fx': champ ? fxFor(champ.key).color : '#c8aa6e' } as React.CSSProperties}>
+        {champ?.tileUrl && <img src={champ.tileUrl} alt="" className="champ-banner-img absolute inset-0 h-full w-full object-cover blur-[2px]" aria-hidden />}
+        {champ && <ChampionFx key={champ.id} champKey={champ.key} />}
         <div className="absolute inset-0 bg-gradient-to-r from-night-950/90 via-night-950/50 to-transparent" aria-hidden />
         <div className="relative flex flex-wrap items-center gap-4 p-4">
           <Btn onClick={onBack}><Icon name="back" className="h-4 w-4" /> Tous les champions</Btn>
-          <SafeImg src={champ?.iconUrl} alt={champ?.name ?? ''} className="h-14 w-14 rounded-full border border-gold-500 object-cover" />
+          <SafeImg src={champ?.iconUrl} alt={champ?.name ?? ''} className="champ-portrait h-14 w-14 rounded-full border border-gold-500 object-cover" />
           <div className="min-w-0 flex-1">
-            <h2 className="text-gold-grad font-display text-3xl font-bold tracking-wide">{champ?.name ?? '…'}</h2>
+            <h2 key={champ?.id} className="champ-title text-gold-grad font-display text-3xl font-bold tracking-wide">{champ?.name ?? '…'}</h2>
             <p className="text-sm text-gold-500">
               {skins.length} skin{skins.length > 1 ? 's' : ''}
               {accountId && (

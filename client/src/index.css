@@ -318,3 +318,131 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Animation d'entrée d'un champion (ChampionFx) : jouée une fois, ~1,4 s ── */
+.fx-stage { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.fx-stage > * { position: absolute; }
+
+/* lame : un trait lumineux qui traverse l'en-tête en diagonale */
+.fx-slash {
+  top: -20%; left: -30%; width: 160%; height: 3px; transform-origin: left center;
+  background: linear-gradient(90deg, transparent, var(--fx), #fff, var(--fx), transparent);
+  box-shadow: 0 0 18px 4px var(--fx);
+  transform: rotate(-14deg) translateX(-100%); opacity: 0;
+  animation: fx-slash 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s forwards;
+}
+.fx-slash-b { top: 40%; transform: rotate(10deg) translateX(-100%); animation-delay: 0.3s; height: 2px; }
+@keyframes fx-slash {
+  0% { opacity: 0; transform: rotate(-14deg) translateX(-100%); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(-14deg) translateX(60%); }
+}
+.fx-slash-b { animation-name: fx-slash-b; }
+@keyframes fx-slash-b {
+  0% { opacity: 0; transform: rotate(10deg) translateX(-100%); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(10deg) translateX(60%); }
+}
+
+/* anneaux (magie, soins) */
+.fx-ring {
+  left: 12%; top: 50%; width: 10px; height: 10px; margin: -5px;
+  border-radius: 50%; border: 2px solid var(--fx); box-shadow: 0 0 14px var(--fx), inset 0 0 10px var(--fx);
+  opacity: 0; animation: fx-ring 1.2s ease-out 0.05s forwards;
+}
+.fx-ring-b { animation-delay: 0.3s; }
+@keyframes fx-ring {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(26); }
+}
+
+/* particules qui montent (étincelles, braises, croix de soin) et qui tombent (givre) */
+.fx-rise, .fx-fall {
+  left: var(--x); width: calc(var(--s) * 1px); height: calc(var(--s) * 1px); border-radius: 50%;
+  background: var(--fx); box-shadow: 0 0 8px 2px var(--fx); opacity: 0;
+}
+.fx-rise { bottom: -10px; animation: fx-rise 1.3s ease-out var(--d) forwards; }
+.fx-fall { top: -10px; background: #fff; animation: fx-fall 1.4s linear var(--d) forwards; }
+.fx-ember { border-radius: 2px; transform: rotate(45deg); }
+.fx-plus { border-radius: 1px; clip-path: polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0 65%, 0 35%, 35% 35%); width: 12px; height: 12px; }
+@keyframes fx-rise {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), -190px); }
+}
+@keyframes fx-fall {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(var(--dx), 190px); }
+}
+
+/* tir : une balle traverse et un réticule se verrouille sur le portrait */
+.fx-bullet {
+  top: 50%; left: 0; width: 120px; height: 3px; border-radius: 3px; opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--fx), #fff);
+  box-shadow: 0 0 14px 3px var(--fx);
+  animation: fx-bullet 0.55s cubic-bezier(0.5, 0, 0.9, 0.6) 0.15s forwards;
+}
+@keyframes fx-bullet {
+  0% { opacity: 0; transform: translateX(-140px); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(110vw); }
+}
+.fx-cross {
+  left: 12%; top: 50%; width: 76px; height: 76px; margin: -38px; border-radius: 50%; opacity: 0;
+  border: 2px solid var(--fx);
+  background:
+    linear-gradient(var(--fx), var(--fx)) center / 2px 100% no-repeat,
+    linear-gradient(var(--fx), var(--fx)) center / 100% 2px no-repeat;
+  box-shadow: 0 0 14px var(--fx);
+  animation: fx-cross 1s ease-out 0.1s forwards;
+}
+@keyframes fx-cross {
+  0% { opacity: 0; transform: scale(2.2) rotate(40deg); }
+  35% { opacity: 1; transform: scale(1) rotate(0); }
+  100% { opacity: 0; transform: scale(0.8); }
+}
+
+/* onde de choc (tanks, bruisers) */
+.fx-wave {
+  left: 12%; top: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; opacity: 0;
+  border: 4px solid var(--fx); box-shadow: 0 0 22px var(--fx);
+  animation: fx-wave 0.9s cubic-bezier(0.1, 0.7, 0.3, 1) 0.05s forwards;
+}
+.fx-wave-b { animation-delay: 0.15s; border-width: 2px; }
+.fx-wave-c { animation-delay: 0.28s; border-width: 1px; }
+@keyframes fx-wave {
+  0% { opacity: 1; transform: scale(0.3); }
+  100% { opacity: 0; transform: scale(18); }
+}
+
+/* ombres : volutes de fumée sombre qui balaient l'en-tête */
+.fx-smoke {
+  left: -10%; top: 5%; width: 60%; height: 90%; opacity: 0; filter: blur(18px);
+  background: radial-gradient(closest-side, var(--fx), transparent);
+  animation: fx-smoke 1.3s ease-out 0.05s forwards;
+}
+.fx-smoke-b { left: 40%; top: 20%; animation-delay: 0.25s; }
+@keyframes fx-smoke {
+  0% { opacity: 0; transform: translateX(-30%) scale(0.6); }
+  40% { opacity: 0.5; }
+  100% { opacity: 0; transform: translateX(30%) scale(1.3); }
+}
+
+/* le portrait « arrive » avec un halo de la couleur du champion */
+.champ-portrait { animation: champ-portrait 0.8s cubic-bezier(0.2, 1.2, 0.3, 1) both; }
+@keyframes champ-portrait {
+  0% { opacity: 0; transform: scale(0.4) rotate(-25deg); box-shadow: 0 0 0 0 var(--fx); }
+  60% { box-shadow: 0 0 0 14px transparent; }
+  100% { opacity: 1; transform: none; box-shadow: 0 0 22px -4px var(--fx); }
+}
+.champ-title { animation: champ-title 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) 0.15s both; }
+@keyframes champ-title {
+  0% { opacity: 0; letter-spacing: 0.35em; filter: blur(6px); }
+  100% { opacity: 1; letter-spacing: 0.025em; filter: none; }
+}
+.champ-banner-img { animation: champ-banner 1.6s ease-out both; }
+@keyframes champ-banner {
+  0% { opacity: 0; transform: scale(1.25); }
+  100% { opacity: 0.3; transform: scale(1.1); }
+}
