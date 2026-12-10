@@ -365,10 +365,18 @@ function ImportBox({ accountId, onDone }: { accountId: number; onDone: () => voi
 
   return (
     <div className="mt-3 space-y-2 border-t border-night-700 pt-3">
-      <p className="text-xs text-gold-500">
-        Plus rapide : lance le client LoL puis, dans un terminal à la racine du projet, <code className="rounded bg-night-800 px-1">npm run lcu-import</code> importe
-        toute ta collection avec les dates d'obtention.
-      </p>
+      {STATIC ? (
+        <p className="text-xs text-gold-500">
+          Plus rapide, sur le PC où LoL est installé : lance et connecte le client LoL, ouvre PowerShell (touche Windows, tape « powershell ») et colle cette ligne, rien à installer :
+          <code className="mt-1 block select-all break-all rounded bg-night-800 px-2 py-1.5 text-gold-300">irm {location.origin}{import.meta.env.BASE_URL}import-lol.ps1 | iex</code>
+          Le script lit ton inventaire sur ton PC et ouvre ce site avec tes skins (avec leurs dates d'obtention) ; rien n'est envoyé à un serveur.
+        </p>
+      ) : (
+        <p className="text-xs text-gold-500">
+          Plus rapide : lance le client LoL puis, dans un terminal à la racine du projet, <code className="rounded bg-night-800 px-1">npm run lcu-import</code> importe
+          toute ta collection avec les dates d'obtention.
+        </p>
+      )}
       <p className="text-xs text-gold-500">Sinon, un skin par ligne : un identifiant (ex. 103001), ou « Champion;Nom du skin » tel qu'affiché dans l'appli. Le CSV exporté par l'appli est accepté tel quel.</p>
       <textarea className="h-28 w-full font-mono text-xs" value={text} onChange={(e) => setText(e.target.value)} placeholder={'103001\n238011'} aria-label="Liste de skins" />
       <div className="flex flex-wrap items-center gap-3 text-sm">
