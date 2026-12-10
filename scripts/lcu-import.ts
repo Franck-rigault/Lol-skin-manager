@@ -22,6 +22,8 @@ import {
 
 const { values: args } = parseArgs({
   options: {
+    site: { type: 'string' },
+    'no-open': { type: 'boolean', default: false },
     server: { type: 'string', default: process.env.APP_URL ?? 'http://127.0.0.1:3001' },
     lockfile: { type: 'string', default: process.env.LOL_LOCKFILE },
     account: { type: 'string' },
@@ -130,6 +132,23 @@ console.log(`• Compte connecté : ${who.gameName}#${who.tagLine}`);
 
 const skins = parseLcuSkins(await lcuGet(creds, '/lol-inventory/v2/inventory/CHAMPION_SKIN').catch((e: Error) => fail(e.message)));
 console.log(`• ${skins.length} skin(s) possédé(s) selon le client.`);
+
+/* ───── 2b. Mode « site en ligne » : le lien porte l'inventaire dans son fragment (#…), jamais envoyé à un serveur ───── */
+if (args.site) {
+  const region = await lcuGet(creds, '/riotclient/region-locale')
+    .then((r) => String((r as { region?: string }).region ?? '').toLowerCase())
+    .catch(() => '');
+  const payload = { n: who.gameName, t: who.tagLine, r: region, s: skins.map((k) => [k.skinId, (k.acquiredAt ?? '').slice(0, 10)]) };
+  const link = `${args.site.replace(/#.*$/, '')}#import=${Buffer.from(JSON.stringify(payload)).toString('base64url')}`;
+  console.log(`\n✓ Lien prêt (${skins.length} skins, ${link.length} caractères).`);
+  if (!args['no-open'] && process.platform === 'win32') {
+    execFileSync('rundll32', ['url.dll,FileProtocolHandler', link]);
+    console.log('• Ouverture dans ton navigateur…');
+  } else {
+    console.log(`\n${link}`);
+  }
+  process.exit(0);
+}
 
 /* ───── 3. Choisir le compte de l'appli ───── */
 const accounts = await appJson<KnownAccount[]>('/accounts');

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { REGIONS, type AccountDTO, type SettingsDTO } from '../../shared/types';
 import { STATIC, api, useAsync } from './lib';
 import { Background } from './components/Background';
@@ -13,6 +13,20 @@ import { HistoryPage } from './pages/HistoryPage';
 import { UnplayedPage } from './pages/UnplayedPage';
 
 type Account = AccountDTO & { opggUrl: string };
+
+/** Lien « #import=… » produit par `npm run lcu-site` : inventaire du client LoL, lu une seule fois puis effacé de l'adresse. */
+interface PendingImport { n: string; t: string; r: string; s: [number, string][] }
+const PENDING: PendingImport | null = (() => {
+  try {
+    const m = /^#import=([\w-]+)$/.exec(location.hash);
+    if (!m) return null;
+    const p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))));
+    history.replaceState(null, '', location.pathname + location.search);
+    return p && typeof p.n === 'string' && Array.isArray(p.s) ? p : null;
+  } catch {
+    return null;
+  }
+})();
 type Tab = 'collection' | 'value' | 'history' | 'unplayed' | 'wishlist' | 'settings';
 const TABS: { id: Tab; label: string; icon: IconName; needsAccount: boolean }[] = [
   { id: 'collection', label: 'Collection', icon: 'collection', needsAccount: false },
@@ -32,7 +46,35 @@ export default function App() {
   const [version, setVersion] = useState(0); // incrémenté à chaque changement de collection
   const [adding, setAdding] = useState(false);
 
+  const [notice, setNotice] = useState<string | null>(null);
+  const importing = useRef(false);
+
   useEffect(() => { if (settingsQ.data) setSettings(settingsQ.data); }, [settingsQ.data]);
+
+  useEffect(() => {
+    if (!PENDING || !accounts.data || importing.current) return;
+    importing.current = true;
+    (async () => {
+      try {
+        const same = (x: string, y: string) => x.toLowerCase() === y.toLowerCase();
+        let acc = accounts.data!.find((a) => same(a.gameName, PENDING.n) && same(a.tagLine, PENDING.t));
+        if (!acc) {
+          const region = (REGIONS as readonly string[]).includes(PENDING.r) ? PENDING.r : 'euw';
+          acc = await api<Account>('/accounts', { method: 'POST', json: { gameName: PENDING.n, tagLine: PENDING.t, region, label: null } });
+        }
+        const r = await api<{ applied: number }>(`/accounts/${acc.id}/owned/bulk`, {
+          method: 'POST',
+          json: { items: PENDING.s.map(([skinId, d]) => ({ skinId, acquiredAt: d || null })), mode: 'add', source: 'lcu' },
+        });
+        setActiveId(acc.id);
+        setTab('collection');
+        changed();
+        setNotice(`✓ ${r.applied} skin(s) importé(s) depuis ton client LoL pour ${PENDING.n}#${PENDING.t}.`);
+      } catch (e) {
+        setNotice(`⚠ Import impossible : ${(e as Error).message}`);
+      }
+    })();
+  }, [accounts.data]);
 
   const list = accounts.data ?? [];
   const active = list.find((a) => a.id === activeId) ?? list[0] ?? null;
@@ -112,6 +154,12 @@ export default function App() {
           ))}
         </nav>
 
+        {notice && (
+          <div className="glass animate-fade-up mb-4 flex items-center justify-between gap-3 rounded-xl !border-gold-500/50 px-4 py-3" role="status">
+            <span>{notice}</span>
+            <button className="text-gold-500 hover:text-gold-300" onClick={() => setNotice(null)} aria-label="Fermer">✕</button>
+          </div>
+        )}
         <main className="flex-1 pb-10">
           <div key={`${tab}-${active?.id ?? 0}`} className="animate-fade-up">
             {currentTab.needsAccount && !active ? (

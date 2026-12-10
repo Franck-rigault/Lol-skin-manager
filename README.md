@@ -67,3 +67,9 @@ Pas de serveur : le catalogue vient de `client/public/catalog.json` (régénér�
 et ta collection / tes souhaits / tes réglages restent dans le navigateur (localStorage, propres à chaque appareil).
 Pas d'historique Riot ni d'onglet « Jamais joués » en ligne : la clé API ne doit jamais être dans un site public.
 Pour transférer ta collection : « Export CSV » sur le PC, puis « Importer » sur le site.
+
+### Importer ses skins depuis le client LoL vers le site en ligne
+
+Lance le client League of Legends (connecté), puis sur ce PC : `npm run lcu-site`.
+Le script lit ton inventaire en local (127.0.0.1) et ouvre le site avec un lien `#import=…` : le contenu après `#`
+n'est jamais envoyé à un serveur, le site crée le compte (Riot ID du client) et ajoute tes skins dans le navigateur.
