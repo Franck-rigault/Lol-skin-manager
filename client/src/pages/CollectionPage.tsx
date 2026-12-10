@@ -5,6 +5,9 @@ import { SkinCard } from '../components/SkinCard';
 import { SkinModal } from '../components/SkinModal';
 import { Btn, Card, Empty, ErrorBox, SafeImg, Spinner } from '../components/Ui';
 import { Tilt } from '../components/Tilt';
+import { STATIC, downloadExport } from '../static/staticApi';
+
+const exportProps = (id: number, f: 'csv' | 'json') => (STATIC ? { onClick: () => void downloadExport(id, f) } : { href: `/api/accounts/${id}/export.${f}` });
 import { CountUp } from '../components/CountUp';
 import { Icon } from '../components/Icons';
 import { ProgressRing } from '../components/Charts';
@@ -107,8 +110,8 @@ function ChampionList({
           {accountId && (
             <div className="flex flex-wrap gap-2">
               <Btn onClick={() => setShowImport((v) => !v)}>Importer</Btn>
-              <Btn href={`/api/accounts/${accountId}/export.csv`}>Export CSV</Btn>
-              <Btn href={`/api/accounts/${accountId}/export.json`}>Export JSON</Btn>
+              <Btn {...exportProps(accountId, 'csv')}>Export CSV</Btn>
+              <Btn {...exportProps(accountId, 'json')}>Export JSON</Btn>
             </div>
           )}
         </div>

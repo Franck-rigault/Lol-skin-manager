@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
+import { STATIC, staticApi } from './static/staticApi';
+
+export { STATIC };
 
 /* ───────────── API ───────────── */
 
 export async function api<T>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
   const { json, ...rest } = init ?? {};
+  if (STATIC) return staticApi<T>(path, { method: rest.method, json });
   const res = await fetch(`/api${path}`, {
     ...rest,
     headers: json !== undefined ? { 'content-type': 'application/json' } : undefined,

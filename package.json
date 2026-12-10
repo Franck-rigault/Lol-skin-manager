@@ -12,7 +12,8 @@
     "build": "npm run build -w client",
     "test": "npm run test -w server",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
-    "lcu-import": "tsx scripts/lcu-import.ts"
+    "lcu-import": "tsx scripts/lcu-import.ts",
+    "export-catalog": "tsx scripts/export-catalog.ts"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

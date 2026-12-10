@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { REGIONS, type AccountDTO, type SettingsDTO } from '../../shared/types';
-import { api, useAsync } from './lib';
+import { STATIC, api, useAsync } from './lib';
 import { Background } from './components/Background';
 import { Icon, type IconName } from './components/Icons';
 import { Logo } from './components/Logo';
@@ -95,7 +95,7 @@ export default function App() {
         </header>
 
         <nav className="glass sticky top-2 z-30 mb-5 flex gap-1 overflow-x-auto rounded-2xl p-1.5" aria-label="Sections">
-          {TABS.map((t) => (
+          {TABS.filter((t) => !(STATIC && (t.id === 'history' || t.id === 'unplayed'))).map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}

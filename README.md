@@ -59,3 +59,11 @@ Les locations de skins sont ignorées ; les skins de base ne sont pas dans le ca
 - Noms de champions, de skins et d'univers en **français** (Community Dragon `fr_fr`) ; images issues de la même source
   (les liens d'images de Meraki étaient cassés pour ~10 % des skins). Une image introuvable affiche l'initiale au lieu d'une icône brisée.
 - Import par nom : « Champion;Nom du skin » avec le nom français affiché (ex. `Ahri;Ahri dynastique`) ; l'identifiant reste le plus sûr.
+
+## Version en ligne (GitHub Pages)
+
+Le site est reconstruit à chaque push sur `main` (`.github/workflows/pages.yml`, build avec `VITE_STATIC=1`).
+Pas de serveur : le catalogue vient de `client/public/catalog.json` (régénéré avec `npm run export-catalog`),
+et ta collection / tes souhaits / tes réglages restent dans le navigateur (localStorage, propres à chaque appareil).
+Pas d'historique Riot ni d'onglet « Jamais joués » en ligne : la clé API ne doit jamais être dans un site public.
+Pour transférer ta collection : « Export CSV » sur le PC, puis « Importer » sur le site.
