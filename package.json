@@ -14,7 +14,8 @@
     "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
     "lcu-import": "tsx scripts/lcu-import.ts",
     "lcu-site": "tsx scripts/lcu-import.ts --site https://franck-rigault.github.io/Lol-skin-nanager/",
-    "export-catalog": "tsx scripts/export-catalog.ts"
+    "export-catalog": "tsx scripts/export-catalog.ts",
+    "refresh-catalog": "tsx scripts/refresh-catalog.ts"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

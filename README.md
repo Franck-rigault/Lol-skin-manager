@@ -76,3 +76,16 @@ n'est jamais envoyé à un serveur, le site crée le compte (Riot ID du client) 
 
 Sans Node ni rien d'installé (ex. PC perso Windows) : ouvre PowerShell et lance
 `irm https://franck-rigault.github.io/Lol-skin-nanager/import-lol.ps1 | iex` (script : `client/public/import-lol.ps1`).
+
+### Mise à jour automatique du catalogue
+
+`.github/workflows/refresh-catalog.yml` s'exécute chaque lundi (et à la demande : onglet **Actions → Mettre à jour le catalogue de skins → Run workflow**).
+Il télécharge Meraki Analytics + Community Dragon, régénère `client/public/catalog.json` et, **seulement si quelque chose a changé**, le commite et redéploie le site.
+Garde-fous : mise à jour annulée si les données françaises manquent ou si le total semble tronqué (moins de 150 champions / 1 500 skins).
+En local : `npm run refresh-catalog` (n'utilise pas ta base, tout se passe dans un dossier temporaire).
+
+### Application installable (PWA)
+
+Le site est installable (bouton « Installer l'appli » dans l'en-tête sous Chrome / Edge / Android ; sous iPhone : Partager → « Sur l'écran d'accueil ») et s'ouvre sans réseau grâce à `client/public/sw.js` :
+le code de l'appli et le catalogue sont gardés en cache (le catalogue se rafraîchit à la visite suivante). Les images des skins viennent de Community Dragon et ne sont pas gardées : hors-ligne, elles peuvent manquer.
+Ta collection n'est jamais mise en cache par le service worker : elle reste dans le navigateur.

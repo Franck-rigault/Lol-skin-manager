@@ -1,0 +1,34 @@
+name: Mettre à jour le catalogue de skins
+on:
+  schedule:
+    - cron: '0 5 * * 1' # chaque lundi, 5 h UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run refresh-catalog
+      - name: Publier si le catalogue a changé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- client/public/catalog.json; then
+            echo "Aucun changement."
+            exit 0
+          fi
+          git config user.name "catalog-bot"
+          git config user.email "noreply@users.noreply.github.com"
+          git add client/public/catalog.json
+          git commit -m "Catalogue de skins : mise à jour automatique"
+          git push
+          # un push fait avec le jeton du workflow ne relance pas le déploiement : on le demande explicitement
+          gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"

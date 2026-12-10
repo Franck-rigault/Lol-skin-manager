@@ -51,6 +51,14 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('collection');
   const [version, setVersion] = useState(0); // incrémenté à chaque changement de collection
   const [adding, setAdding] = useState(false);
+  // Bouton « Installer l'appli » : proposé par le navigateur (Chrome/Edge/Android) quand la PWA est installable.
+  const [installEv, setInstallEv] = useState<{ prompt: () => Promise<void> } | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => { e.preventDefault(); setInstallEv(e as unknown as { prompt: () => Promise<void> }); };
+    window.addEventListener('beforeinstallprompt', on);
+    window.addEventListener('appinstalled', () => setInstallEv(null));
+    return () => window.removeEventListener('beforeinstallprompt', on);
+  }, []);
 
   const [notice, setNotice] = useState<string | null>(null);
   const importing = useRef(false);
@@ -139,6 +147,7 @@ export default function App() {
             )}
             {active && <Btn href={active.opggUrl}>op.gg <Icon name="external" className="h-3.5 w-3.5" /></Btn>}
             <Btn onClick={() => setAdding(true)}>+ Compte</Btn>
+            {installEv && <Btn kind="primary" onClick={() => { void installEv.prompt(); setInstallEv(null); }}>Installer l'appli</Btn>}
           </div>
         </header>
 
