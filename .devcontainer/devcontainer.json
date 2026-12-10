@@ -1,0 +1,11 @@
+{
+  "name": "LoL Skin Manager",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "postCreateCommand": "npm install",
+  "postAttachCommand": "npm run dev",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "LoL Skin Manager", "onAutoForward": "openBrowser", "visibility": "private" }
+  },
+  "secrets": { "RIOT_API_KEY": { "description": "Clé Riot (optionnelle, pour l'historique des parties)" } }
+}
