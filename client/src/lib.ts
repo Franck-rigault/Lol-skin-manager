@@ -93,7 +93,9 @@ export const availabilityLabel = (a: string) => AVAILABILITY_LABEL[a] ?? a;
 
 export const fmtRp = (n: number) => `${n.toLocaleString('fr-FR')} RP`;
 export const fmtEur = (n: number) => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
-export const fmtDate = (d: string | null) => (d ? new Date(d).toLocaleDateString('fr-FR') : '—');
+/** Le catalogue contient parfois une date factice « 0000-00-00 » (skins annoncés) : traitée comme absente. */
+export const validDate = (d: string | null): d is string => !!d && /^(19|20)\d\d-\d\d-\d\d$/.test(d);
+export const fmtDate = (d: string | null) => (validDate(d) ? new Date(d).toLocaleDateString('fr-FR') : '—');
 
 /** Couleur d'accent par rareté (halo des cartes, graphiques). */
 export const RARITY_HEX: Record<string, string> = {

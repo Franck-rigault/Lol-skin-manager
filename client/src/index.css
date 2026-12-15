@@ -467,3 +467,36 @@ button {
   0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--a)) translateY(0); }
   100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-90px) rotate(240deg); }
 }
+
+/* ═════════════ Thème clair ═════════════
+   On redéfinit la palette : « night » devient crème, « gold » devient encre foncée / or profond. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-night-950: #f4efe4;
+  --color-night-900: #fbf8f0;
+  --color-night-800: #efe7d5;
+  --color-night-700: #ddd0b2;
+  --color-night-600: #c9b88f;
+  --color-gold-300: #1d2745;
+  --color-gold-400: #5a4310;
+  --color-gold-500: #7a5c1c;
+  --color-gold-600: #5e4812;
+  --color-hex-500: #0a8f84;
+}
+:root[data-theme='light'] .glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(247, 241, 227, 0.8));
+  border-color: rgba(122, 92, 28, 0.28);
+  box-shadow: 0 10px 26px -16px rgba(60, 45, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+:root[data-theme='light'] input,
+:root[data-theme='light'] select,
+:root[data-theme='light'] textarea { background: rgba(255, 255, 255, 0.85); border-color: rgba(122, 92, 28, 0.3); }
+:root[data-theme='light'] input::placeholder,
+:root[data-theme='light'] textarea::placeholder { color: rgba(122, 92, 28, 0.6); }
+:root[data-theme='light'] .bg-stage { background: radial-gradient(120% 80% at 50% 0%, #fff7e0 0%, var(--color-night-950) 60%); }
+:root[data-theme='light'] .orb { opacity: 0.28; }
+:root[data-theme='light'] .bg-particles,
+:root[data-theme='light'] .bg-grid { opacity: 0.25; }
+:root[data-theme='light'] .text-gold-grad { background-image: linear-gradient(90deg, #5a4310 0%, #9b7424 35%, #3a2a08 50%, #9b7424 65%, #5a4310 100%); }
+:root[data-theme='light'] .btn-primary { color: #2a1f08; }
+:root[data-theme='light'] ::selection { background: rgba(122, 92, 28, 0.25); }

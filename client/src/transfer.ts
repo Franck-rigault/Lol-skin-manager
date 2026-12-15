@@ -1,10 +1,10 @@
 /** Transfert de la collection entre appareils : état local → code texte (compressé) → autre appareil. */
 const KEY = 'lsm-static-v1';
 
-const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const unb64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+export const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const unb64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
-async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
+export async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
   const w = stream.writable.getWriter();
   void w.write(data as BufferSource);
   void w.close();
@@ -53,3 +53,26 @@ export async function handleRestoreHash(): Promise<boolean> {
   location.reload();
   return true;
 }
+
+/* ───── Lien de consultation en lecture seule : « #view=VIEW1.… » ─────
+   Il ne contient que la liste des skins possédés (et le pseudo si tu le coches) ; ouvert ailleurs, il n'écrit rien dans le navigateur. */
+export interface ViewData { n?: string; s: number[] }
+
+export async function makeViewCode(data: ViewData): Promise<string> {
+  const raw = new TextEncoder().encode(JSON.stringify(data));
+  return 'VIEW1.' + b64(await pipe(raw, new CompressionStream('deflate-raw')));
+}
+
+export async function readViewCode(code: string): Promise<ViewData> {
+  const m = /^VIEW1\.([\w-]+)$/.exec(code.trim());
+  if (!m) throw new Error('Lien de consultation invalide.');
+  try {
+    const j = JSON.parse(new TextDecoder().decode(await pipe(unb64(m[1]), new DecompressionStream('deflate-raw'))));
+    if (!j || !Array.isArray(j.s)) throw new Error('format');
+    return { n: typeof j.n === 'string' ? j.n.slice(0, 40) : undefined, s: j.s.filter((x: unknown): x is number => Number.isInteger(x)) };
+  } catch {
+    throw new Error('Lien de consultation illisible ou incomplet.');
+  }
+}
+
+export const viewHash = (): string | null => /^#view=(VIEW1\.[\w-]+)$/.exec(location.hash)?.[1] ?? null;

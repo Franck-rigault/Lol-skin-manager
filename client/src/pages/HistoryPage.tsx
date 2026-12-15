@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { MatchDTO, RankDTO, StatsDTO, SyncResultDTO } from '../../../shared/types';
 import { api, fmtDate, useAsync } from '../lib';
 import { Btn, Card, Empty, ErrorBox, SafeImg, Spinner, StatCard } from '../components/Ui';
@@ -31,6 +31,7 @@ export function HistoryPage({
   onChanged: () => void;
 }) {
   const matches = useAsync(() => api<MatchDTO[]>(`/accounts/${accountId}/matches?limit=20`), [accountId]);
+  const all = useAsync(() => api<MatchDTO[]>(`/accounts/${accountId}/matches?limit=200`), [accountId, matches.data?.length]);
   const stats = useAsync(() => api<StatsDTO>(`/accounts/${accountId}/stats`), [accountId]);
   const meta = useAsync(() => api<{ ddragonVersion: string | null }>('/meta'), []);
   const rank = useAsync(() => api<RankDTO[]>(`/accounts/${accountId}/rank`).catch(() => [] as RankDTO[]), [accountId, matches.data?.length]);
@@ -53,6 +54,20 @@ export function HistoryPage({
       setSyncing(false);
     }
   };
+
+  // Par champion : parties avec un skin identifié vs sans (Riot ne donne pas le skin joué : voir la note plus bas).
+  const perChamp = useMemo(() => {
+    const m = new Map<number, { name: string; w: [number, number]; wo: [number, number] }>();
+    for (const x of all.data ?? []) {
+      const e = m.get(x.championId) ?? m.set(x.championId, { name: x.championName, w: [0, 0], wo: [0, 0] }).get(x.championId)!;
+      const t = x.skinId ? e.w : e.wo;
+      t[0]++; if (x.win) t[1]++;
+    }
+    const pct = (t: [number, number]) => (t[0] ? Math.round((t[1] / t[0]) * 100) : null);
+    return [...m.values()].filter((e) => e.w[0] + e.wo[0] >= 3 && e.w[0] > 0)
+      .map((e) => ({ name: e.name, with: e.w[0], withPct: pct(e.w), without: e.wo[0], withoutPct: pct(e.wo) }))
+      .sort((a, b) => b.with - a.with).slice(0, 8);
+  }, [all.data]);
 
   const ver = meta.data?.ddragonVersion;
   const list = matches.data ?? [];
@@ -112,6 +127,16 @@ export function HistoryPage({
               )}
             </Card>
           </div>
+          {perChamp.length > 0 && (
+            <Card title="Avec / sans skin, par champion">
+              <ul className="space-y-1.5 text-sm">
+                {perChamp.map((c) => (
+                  <li key={c.name} className="flex justify-between gap-2"><span>{c.name}</span>
+                    <span className="tabular-nums text-gold-500">avec skin : {c.withPct} % ({c.with}) · sans : {c.withoutPct === null ? '—' : `${c.withoutPct} % (${c.without})`}</span></li>
+                ))}
+              </ul>
+            </Card>
+          )}
           <p className="text-xs text-gold-500/80">Riot ne fournit pas le skin joué en partie : il est déduit quand tu ne possèdes qu'un seul skin pour le champion. Les parties sur un champion avec plusieurs skins comptent « sans skin ».</p>
         </>
       )}

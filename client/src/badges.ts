@@ -3,7 +3,7 @@ import { buildSets } from './pages/SetsPage';
 
 export interface Stats {
   owned: number; valueEur: number; champions: number; mythic: number; legendary: number; ultimate: number;
-  transcendent: number; exalted: number; prestige: number; legacy: number; limited: number;
+  transcendent: number; exalted: number; prestige: number; legacy: number; limited: number; rareAvail: number;
   maxOnChampion: number; completeChampions: number; completeSets: number;
 }
 
@@ -22,6 +22,7 @@ export function computeStats(skins: SkinDTO[], eurPerRp: number): Stats {
     prestige: mine.filter((s) => s.isPrestige).length,
     legacy: mine.filter((s) => s.availability === 'Legacy').length,
     limited: mine.filter((s) => s.availability === 'Limited').length,
+    rareAvail: mine.filter((s) => s.availability === 'Rare').length,
     maxOnChampion: Math.max(0, ...perChamp.values()),
     completeChampions: [...perChamp].filter(([id, n]) => n === totalChamp.get(id) && n >= 2).length,
     completeSets: buildSets(skins).filter((s) => s.owned === s.skins.length).length,
@@ -61,6 +62,9 @@ export const BADGES: Badge[] = [
   B('exalt1', 'Exalté', '1 skin Exalté', 'mythic', '☼', 1, (s) => s.exalted),
   B('prest1', 'Prestige', '1 skin Prestige', 'gold', '♔', 1, (s) => s.prestige),
   B('legacy3', 'Gardien du passé', '3 skins retirés de la boutique', 'silver', '⌛', 3, (s) => s.legacy),
+  B('legacy10', 'Mémoire vive', '10 skins retirés de la boutique', 'gold', '⌛', 10, (s) => s.legacy),
+  B('legacy25', 'Conservateur', '25 skins retirés de la boutique', 'mythic', '⌛', 25, (s) => s.legacy),
+  B('rare1', 'Pièce rare', '1 skin à disponibilité rare', 'silver', '◆', 1, (s) => s.rareAvail),
   B('limited1', 'Édition limitée', '1 skin à disponibilité limitée', 'silver', '⏳', 1, (s) => s.limited),
 ];
 

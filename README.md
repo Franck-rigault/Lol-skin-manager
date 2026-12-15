@@ -89,3 +89,13 @@ En local : `npm run refresh-catalog` (n'utilise pas ta base, tout se passe dans 
 Le site est installable (bouton « Installer l'appli » dans l'en-tête sous Chrome / Edge / Android ; sous iPhone : Partager → « Sur l'écran d'accueil ») et s'ouvre sans réseau grâce à `client/public/sw.js` :
 le code de l'appli et le catalogue sont gardés en cache (le catalogue se rafraîchit à la visite suivante). Les images des skins viennent de Community Dragon et ne sont pas gardées : hors-ligne, elles peuvent manquer.
 Ta collection n'est jamais mise en cache par le service worker : elle reste dans le navigateur.
+
+## Autres onglets
+
+- **Duel** : compare deux champions (skins, valeur, raretés, coût pour tout acheter).
+- **Simulateur** : « et si j'achète ? » — effet d'un panier de skins sur ta collection, tes succès et tes lignes (rien n'est modifié).
+- **Raretés** : skins legacy / limités / rares, possédés ou manquants.
+- **Sorties** : nouveautés du catalogue depuis ta dernière visite et dernières sorties. Il n'existe pas de calendrier officiel : la page se base sur le catalogue communautaire.
+- **Partage** : export CSV pour Excel (séparateur `;`) et lien de consultation en lecture seule (`#view=…`, instantané, rien n'est écrit chez le destinataire).
+- **Thème clair / sombre** : bouton dans l'en-tête (suit aussi la préférence du système).
+- **Historique** : carte « avec / sans skin, par champion ». Riot ne fournit pas le skin joué : il est déduit quand un seul skin est possédé pour le champion.
