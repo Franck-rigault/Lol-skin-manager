@@ -75,7 +75,7 @@ Le script lit ton inventaire en local (127.0.0.1) et ouvre le site avec un lien 
 n'est jamais envoyé à un serveur, le site crée le compte (Riot ID du client) et ajoute tes skins dans le navigateur.
 
 Sans Node ni rien d'installé (ex. PC perso Windows) : ouvre PowerShell et lance
-`irm https://franck-rigault.github.io/Lol-skin-nanager/import-lol.ps1 | iex` (script : `client/public/import-lol.ps1`).
+`irm https://franck-rigault.github.io/Lol-skin-manager/import-lol.ps1 | iex` (script : `client/public/import-lol.ps1`).
 
 ### Mise à jour automatique du catalogue
 

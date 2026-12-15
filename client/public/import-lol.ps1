@@ -1,8 +1,8 @@
 # Importe tes skins depuis le client League of Legends (lance et connecte) vers le site LoL Skin Manager.
 # Rien a installer : PowerShell est deja dans Windows. Le script lit ton inventaire sur TON PC (127.0.0.1),
 # puis ouvre le site avec un lien "#import=..." : la partie apres le # n'est jamais envoyee a un serveur.
-# Usage :  irm https://franck-rigault.github.io/Lol-skin-nanager/import-lol.ps1 | iex
-param([string]$Site = 'https://franck-rigault.github.io/Lol-skin-nanager/')
+# Usage :  irm https://franck-rigault.github.io/Lol-skin-manager/import-lol.ps1 | iex
+param([string]$Site = 'https://franck-rigault.github.io/Lol-skin-manager/')
 $ErrorActionPreference = 'Stop'
 
 function Stop-Script($msg) { Write-Host "X $msg" -ForegroundColor Red; return }
