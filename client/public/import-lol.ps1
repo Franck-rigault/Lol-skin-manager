@@ -59,9 +59,22 @@ try { $region = ([string](Get-Lcu '/riotclient/region-locale').region).ToLower()
 
 # 3. Inventaire de skins (possedes uniquement, pas les locations)
 $items = Get-Lcu '/lol-inventory/v2/inventory/CHAMPION_SKIN'
+
+# L'inventaire du client contient aussi des elements qui ne sont pas des skins du catalogue (skins de base, etc.) :
+# on ne garde que les identifiants connus du site, sinon le lien devient enorme et Windows refuse de l'ouvrir.
+$known = $null
+try {
+  $cat = (Invoke-WebRequest -UseBasicParsing -Uri ($Site.Split('#')[0] + 'catalog.json')).Content
+  $known = New-Object 'System.Collections.Generic.HashSet[int]'
+  foreach ($m in [regex]::Matches($cat, '"id":(\d+),"championId"')) { [void]$known.Add([int]$m.Groups[1].Value) }
+  if ($known.Count -lt 100) { $known = $null }
+} catch { }
+if (-not $known) { Write-Host '! Catalogue du site illisible : aucun filtrage (le lien risque d''etre tres long).' -ForegroundColor Yellow }
+
 $pairs = @()
 foreach ($it in $items) {
   if ($null -eq $it.itemId) { continue }
+  if ($known -and -not $known.Contains([int]$it.itemId)) { continue }
   if ($it.owned -eq $false -or $it.rental -eq $true -or $it.ownershipType -eq 'RENTAL') { continue }
   $d = ''
   $raw = [string]$it.purchaseDate
@@ -77,5 +90,15 @@ $json = '{"n":"' + (& $esc $name) + '","t":"' + (& $esc $tag) + '","r":"' + (& $
 $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json)).TrimEnd('=').Replace('+', '-').Replace('/', '_')
 $link = $Site.Split('#')[0] + '#import=' + $b64
 try { Set-Clipboard -Value $link } catch { }
-Write-Host "OK Ouverture du site... (le lien est aussi dans ton presse-papiers)" -ForegroundColor Green
-Start-Process $link
+# Au-dela de quelques milliers de caracteres, Windows peut refuser d'ouvrir le lien : on bascule sur le presse-papiers.
+$opened = $false
+if ($link.Length -lt 8000) {
+  try { Start-Process $link; $opened = $true } catch { }
+}
+if ($opened) {
+  Write-Host "OK Ouverture du site... (le lien est aussi dans ton presse-papiers)" -ForegroundColor Green
+} else {
+  try { Start-Process ($Site.Split('#')[0]) } catch { }
+  Write-Host "OK Lien copie dans ton presse-papiers ($($link.Length) caracteres)." -ForegroundColor Green
+  Write-Host "  Dans le site ouvert : clique dans la barre d'adresse, remplace tout par le lien (Ctrl+V) puis Entree." -ForegroundColor Green
+}
