@@ -34,8 +34,11 @@ interface RawChampion {
 
 /** Données françaises de Community Dragon (fr_fr/v1). */
 export interface FrData {
-  skins: Record<string, { name?: string; tilePath?: string; splashPath?: string; skinLines?: { id: number }[] | null }>;
-  champions: { id: number; name: string; squarePortraitPath?: string }[];
+  skins: Record<string, {
+    name?: string; tilePath?: string; splashPath?: string; skinLines?: { id: number }[] | null;
+    isBase?: boolean; skinClassification?: string; rarity?: string; isLegacy?: boolean;
+  }>;
+  champions: { id: number; name: string; alias?: string; squarePortraitPath?: string }[];
   skinLines: { id: number; name: string }[];
 }
 
@@ -78,8 +81,10 @@ export function normalizeAssetUrl(url?: string | null): string | null {
 }
 
 export function mapRarity(raw?: string): string {
-  if (!raw || raw === 'NoRarity') return 'Standard';
-  return raw;
+  // Meraki : « Epic » ; Community Dragon : « kEpic » / « kNoRarity ».
+  const r = raw?.replace(/^k(?=[A-Z])/, '');
+  if (!r || r === 'NoRarity') return 'Standard';
+  return r;
 }
 
 export function mapMerakiChampions(
@@ -125,7 +130,47 @@ export function mapMerakiChampions(
       });
     }
   }
+  if (fr) supplementFromCdragon({ champions, skins }, fr, frLines);
   return { champions, skins };
+}
+
+/**
+ * Meraki n'est plus mis à jour depuis mi-2025 : les skins (et champions) sortis depuis n'y figurent pas.
+ * On les ajoute depuis Community Dragon, qui est à jour mais ne donne NI prix NI date de sortie :
+ * ils sont donc « hors boutique / sans prix » (priceKind 'special') et sans date (releaseDate null), plutôt qu'avec des valeurs inventées.
+ */
+export function supplementFromCdragon(
+  mapped: { champions: MappedChampion[]; skins: MappedSkin[] },
+  fr: FrData,
+  frLines: Map<number, string>,
+): void {
+  const haveSkin = new Set(mapped.skins.map((s) => s.id));
+  const champs = new Set(mapped.champions.map((c) => c.id));
+  const summary = new Map(fr.champions.map((c) => [c.id, c]));
+  for (const [key, f] of Object.entries(fr.skins)) {
+    const id = Number(key);
+    if (!Number.isInteger(id) || haveSkin.has(id) || f.isBase || f.skinClassification !== 'kChampion' || !f.name) continue;
+    const championId = Math.floor(id / 1000);
+    if (championId >= 1000) continue; // modes de jeu annexes (ex. alias « Jade_… ») : pas des champions jouables
+    if (!champs.has(championId)) {
+      const c = summary.get(championId);
+      if (!c?.alias) continue; // identifiant qui n'est pas un champion (ex. skins d'autres modes de jeu)
+      mapped.champions.push({
+        id: championId, key: c.alias, name: c.name, iconUrl: cdragonUrl(c.squarePortraitPath),
+        tileUrl: cdragonUrl(fr.skins[String(championId * 1000)]?.tilePath),
+      });
+      champs.add(championId);
+    }
+    const lineId = f.skinLines?.[0]?.id;
+    mapped.skins.push({
+      id, championId, name: f.name, rarity: mapRarity(f.rarity), priceRp: 0, priceKind: 'special',
+      availability: f.isLegacy ? 'Legacy' : 'Available',
+      skinSet: (lineId !== undefined ? frLines.get(lineId) : undefined) ?? null,
+      releaseDate: null, isPrestige: /prestige/i.test(f.name),
+      splashUrl: cdragonUrl(f.splashPath), tileUrl: cdragonUrl(f.tilePath), chromaCount: 0,
+    });
+    haveSkin.add(id);
+  }
 }
 
 /* ───── Téléchargement avec cache disque ───── */

@@ -30,6 +30,7 @@ export function NewsPage({ accountId, version }: { accountId: number; version: n
     return {
       upcoming: all.filter((s) => s.availability === 'Upcoming' || (validDate(s.releaseDate) && s.releaseDate > today)),
       news: all.filter((s) => fresh.has(s.id)),
+      undated: all.filter((s) => !validDate(s.releaseDate) && s.availability !== 'Upcoming').sort((a, b) => a.championName.localeCompare(b.championName, 'fr') || a.id - b.id),
       byMonth: [...byMonth], newest: dated[0]?.releaseDate ?? null,
     };
   }, [data, fresh]);
@@ -63,10 +64,19 @@ export function NewsPage({ accountId, version }: { accountId: number; version: n
         {view.upcoming.length === 0 ? <p className="text-sm text-gold-500">Aucun skin annoncé comme « à venir » dans le catalogue pour le moment.</p> : <ul className="space-y-2">{view.upcoming.map(row)}</ul>}
         {datedUpcoming && <div className="mt-3"><Btn onClick={ics}>Ajouter les sorties à mon agenda (.ics)</Btn></div>}
       </Card>
+      {view.undated.length > 0 && (
+        <Card title={`Ajouts récents · date inconnue · ${view.undated.length}`}>
+          <p className="mb-3 text-sm text-gold-500">Skins sortis après la dernière mise à jour de la base de prix et de dates : ils sont bien là (nom, image, rareté), mais leur prix et leur date de sortie ne sont pas connus.</p>
+          <details>
+            <summary className="cursor-pointer text-sm text-gold-400">Afficher la liste</summary>
+            <ul className="mt-3 space-y-2">{view.undated.map(row)}</ul>
+          </details>
+        </Card>
+      )}
       {view.byMonth.length === 0 ? <Empty>Aucune date de sortie dans le catalogue.</Empty> : view.byMonth.map(([month, list]) => (
         <Card key={month} title={`Sorties · ${month}`}><ul className="space-y-2">{list.map(row)}</ul></Card>
       ))}
-      <p className="text-center text-xs text-gold-500/70">Il n'existe pas de calendrier officiel des sorties : cette page se base sur le catalogue communautaire{view.newest ? ` (dernière sortie connue : ${fmtDate(view.newest)})` : ''}.</p>
+      <p className="text-center text-xs text-gold-500/70">Il n'existe pas de calendrier officiel des sorties : cette page se base sur le catalogue communautaire{view.newest ? ` (dernière date de sortie connue : ${fmtDate(view.newest)})` : ''}.</p>
     </div>
   );
 }

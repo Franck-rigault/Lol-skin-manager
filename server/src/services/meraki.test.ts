@@ -88,6 +88,27 @@ describe('données françaises (Community Dragon)', () => {
     expect(skins[0].splashUrl).toContain('ahri_splash_centered_1.jpg');
   });
 
+  it('ajoute les skins et champions récents absents de Meraki, sans inventer prix ni date', () => {
+    const fr2: FrData = {
+      ...fr,
+      champions: [...fr.champions, { id: 805, name: 'Locke', alias: 'Locke', squarePortraitPath: '/lol-game-data/assets/v1/champion-icons/805.png' }],
+      skins: {
+        ...fr.skins,
+        '103077': { name: 'Ahri récente', rarity: 'kEpic', skinClassification: 'kChampion', isLegacy: false, tilePath: '/lol-game-data/assets/x/t.jpg' },
+        '103098': { name: 'Ahri ancienne', rarity: 'kNoRarity', skinClassification: 'kChampion', isLegacy: true },
+        '805001': { name: 'Locke de l\'Ouest', rarity: 'kLegendary', skinClassification: 'kChampion' },
+        '60001301': { name: 'Annie Classic', rarity: 'kNoRarity', skinClassification: 'kChampion' },
+        '103100': { name: 'Autre mode', skinClassification: 'kTFTMapSkin' },
+      },
+    };
+    const { champions, skins } = mapMerakiChampions(data, fr2);
+    expect(skins.find((s) => s.id === 103077)).toMatchObject({ name: 'Ahri récente', rarity: 'Epic', priceKind: 'special', priceRp: 0, releaseDate: null, availability: 'Available' });
+    expect(skins.find((s) => s.id === 103098)).toMatchObject({ rarity: 'Standard', availability: 'Legacy' });
+    expect(skins.find((s) => s.id === 805001)).toMatchObject({ championId: 805, rarity: 'Legendary' });
+    expect(champions.find((c) => c.id === 805)).toMatchObject({ key: 'Locke', name: 'Locke' });
+    expect(skins.some((s) => s.id === 60001301 || s.id === 103100)).toBe(false);
+  });
+
   it('retombe sur les données Meraki pour un skin absent du fichier français', () => {
     const { skins } = mapMerakiChampions(data, fr);
     expect(skins[1]).toMatchObject({ name: 'Prestige Ahri', isPrestige: true, skinSet: null });
